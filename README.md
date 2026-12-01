@@ -122,12 +122,13 @@ Não gere uma nova migration apenas para iniciar o projeto quando as migrations 
 
 ## Executar o projeto
 
-Com o ambiente virtual ativado, as dependências instaladas, a variável DATABASE_URL configurada e as migrations aplicadas, inicie o servidor FastAPI utilizando o Uvicorn.
+Com o ambiente virtual ativado, as dependências instaladas, a variável DATABASE_URL configurada e as migrations aplicadas, volte para a raiz do projeto e inicie o servidor FastAPI utilizando o Uvicorn. A aplicação importa módulos pelo pacote `app`, por isso o servidor deve ser iniciado a partir da raiz do repositório.
 
-Considerando que o terminal está na pasta app, execute:
+Considerando que o terminal ainda está na pasta `app`, execute:
 
 ```powershell
-python -m uvicorn main:app --reload
+cd ..
+python -m uvicorn app.main:app --reload
 ```
 
 A opção --reload reinicia automaticamente o servidor quando alterações são detectadas nos arquivos durante o desenvolvimento.
@@ -202,6 +203,35 @@ Quando a consulta é realizada com sucesso, a API retorna HTTP 200.
 O endpoint GET /produtos/{produto_id} permite consultar um produto específico pelo identificador.
 
 Quando o produto existe, a API retorna HTTP 200 com os dados encontrados. Quando não existe, retorna HTTP 404 com uma mensagem informando que o produto não foi encontrado.
+
+### Consultar clima no destino de uma rota
+
+O endpoint GET /rotas/{rota_id}/clima combina os dados da rota cadastrada no sistema com o clima atual do destino. Para isso, consulta as APIs públicas de geocodificação e previsão do Open-Meteo, sem exigir chave de API.
+
+Exemplo de resposta:
+
+```json
+{
+  "rota": {
+    "id": 1,
+    "origem": "Criciúma",
+    "destino": "Florianópolis",
+    "distancia_km": "200.00",
+    "tempo_estimado_horas": "3.00"
+  },
+  "clima_destino": {
+    "disponivel": true,
+    "local": "Florianópolis",
+    "temperatura_c": 22.4,
+    "precipitacao_mm": 0.0,
+    "codigo_clima": 1,
+    "aviso": null
+  },
+  "fonte": "Open-Meteo"
+}
+```
+
+As chamadas externas têm timeout de 5 segundos. Se o serviço falhar, retornar dados inválidos ou não localizar o destino, o endpoint ainda retorna HTTP 200 com os dados próprios da rota, `clima_destino.disponivel` como `false` e uma mensagem em `clima_destino.aviso`. Uma rota inexistente retorna HTTP 404.
 
 ## Validar os endpoints de produtos
 

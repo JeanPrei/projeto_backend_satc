@@ -2,7 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.db.database import SessionLocal
+from app.schemas.clima import RotaClimaRead
 from app.schemas.rota import RotaCreate, RotaRead
+from app.service.clima import RotaClimaService
 from app.service.rota import RotaService
 
 
@@ -40,6 +42,22 @@ def criar_rota(
 @router.get("/", response_model=list[RotaRead])
 def listar_rotas(db: Session = Depends(get_db)):
     return RotaService(db).listar()
+
+
+@router.get("/{rota_id}/clima", response_model=RotaClimaRead)
+def consultar_clima_da_rota(
+    rota_id: int,
+    db: Session = Depends(get_db),
+):
+    resultado = RotaClimaService(db).consultar(rota_id)
+
+    if resultado is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Rota não encontrada.",
+        )
+
+    return resultado
 
 
 @router.get("/{rota_id}", response_model=RotaRead)
